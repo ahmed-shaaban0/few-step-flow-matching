@@ -51,7 +51,8 @@ def quality(ev):
         ax.set_yscale("log")
         ax.set_xticks([1, 2, 4, 8, 16, 32, 64], ["1", "2", "4", "8", "16", "32", "64"])
         ax.set(xlabel="Network evaluations per image", title=title)
-        ax.legend(loc="upper right")
+    axes[0].legend(loc="upper right")
+    axes[1].legend(loc="lower left", bbox_to_anchor=(0, 0.13), fontsize=9)
     axes[0].set_ylabel("Fréchet distance (lower is better)")
     fig.savefig(OUT / "quality_vs_cost.png")
 
