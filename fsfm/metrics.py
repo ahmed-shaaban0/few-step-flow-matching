@@ -11,7 +11,6 @@ from __future__ import annotations
 import numpy as np
 import torch
 import torch.nn as nn
-from scipy.linalg import sqrtm
 
 
 class FeatureNet(nn.Module):
@@ -53,11 +52,16 @@ def train_feature_net(x, y, epochs=5, batch=256, seed=0):
 
 
 def frechet_distance(a, b):
-    """Frechet distance between Gaussians fitted to two feature sets [N, D]."""
-    ma, mb = a.mean(0), b.mean(0)
+    """Frechet distance between Gaussians fitted to two feature sets [N, D].
+
+    tr sqrt(Ca Cb) is computed from the symmetric matrix sqrt(Ca) Cb sqrt(Ca). That stays
+    accurate when a feature never fires and the covariance is singular.
+    """
     ca, cb = np.cov(a, rowvar=False), np.cov(b, rowvar=False)
-    root = sqrtm(ca @ cb)
-    return float(((ma - mb) ** 2).sum() + np.trace(ca + cb - 2 * np.real(root)))
+    w, v = np.linalg.eigh(ca)
+    root = (v * np.sqrt(w.clip(0))) @ v.T
+    cross = np.sqrt(np.linalg.eigvalsh(root @ cb @ root).clip(0)).sum()
+    return float(((a.mean(0) - b.mean(0)) ** 2).sum() + np.trace(ca) + np.trace(cb) - 2 * cross)
 
 
 def precision_recall(real, fake, k=5, n=2000):

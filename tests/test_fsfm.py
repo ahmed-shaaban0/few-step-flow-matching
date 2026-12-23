@@ -97,6 +97,14 @@ def test_frechet_distance_matches_the_formula():
     assert frechet_distance(a, a) == pytest.approx(0, abs=1e-6)
 
 
+def test_frechet_distance_handles_a_feature_that_never_fires():
+    rng = np.random.default_rng(0)
+    a, b = rng.normal(0, 1, (5000, 4)), rng.normal(0.5, 2, (5000, 4))
+    full = frechet_distance(a, b)
+    pad = np.zeros((5000, 3))
+    assert frechet_distance(np.hstack([a, pad]), np.hstack([b, pad])) == pytest.approx(full, rel=1e-6)
+
+
 def test_precision_and_recall_catch_mode_collapse():
     rng = np.random.default_rng(0)
     real = np.concatenate([rng.normal(-5, 1, (500, 2)), rng.normal(5, 1, (500, 2))])
