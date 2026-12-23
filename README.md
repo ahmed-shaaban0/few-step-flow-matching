@@ -3,6 +3,8 @@
 [![tests](https://github.com/ahmed-shaaban0/few-step-flow-matching/actions/workflows/tests.yml/badge.svg)](https://github.com/ahmed-shaaban0/few-step-flow-matching/actions/workflows/tests.yml)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahmed-shaaban0/few-step-flow-matching/blob/main/notebooks/reproduce_on_colab.ipynb)
 
+*Self-study project, December 2026. The code was written with an AI coding assistant.*
+
 Generative models are slow because they call a large network many times for each image. If the same network is trained in three ways, which one still draws good images when it may only be called a few times?
 
 Diffusion with DDIM, flow matching and optimal-transport (OT) flow matching are written from scratch in PyTorch and compared on Fashion-MNIST with the same U-Net, data, training steps and optimiser.
