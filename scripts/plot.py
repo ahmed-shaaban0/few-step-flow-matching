@@ -46,12 +46,12 @@ def quality(ev):
             )
     for ax, title in zip(axes, ("One-stage samplers", "Euler or Heun at the same cost?")):
         ax.axhline(ev["floor"], color=MUTED, lw=1.5, ls=(0, (6, 4)))
-        ax.text(64, ev["floor"] * 1.08, f"real training images {ev['floor']:.2f}", ha="right", color=MUTED, fontsize=9)
+        ax.text(1, ev["floor"] * 1.12, f"real training images {ev['floor']:.2f}", color=MUTED, fontsize=9)
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
         ax.set_xticks([1, 2, 4, 8, 16, 32, 64], ["1", "2", "4", "8", "16", "32", "64"])
         ax.set(xlabel="Network evaluations per image", title=title)
-        ax.legend()
+        ax.legend(loc="upper right")
     axes[0].set_ylabel("Fréchet distance (lower is better)")
     fig.savefig(OUT / "quality_vs_cost.png")
 
