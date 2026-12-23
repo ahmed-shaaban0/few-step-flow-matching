@@ -27,6 +27,7 @@ if __name__ == "__main__":
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--ema", type=float, default=0.999)
+    ap.add_argument("--amp", action="store_true", help="fp16 autocast (do not use on GTX 16xx cards)")
     ap.add_argument("--data", type=Path, default=ROOT / "data")
     args = ap.parse_args()
 
@@ -41,14 +42,18 @@ if __name__ == "__main__":
         opt, lambda s: min(1.0, (s + 1) / warm) * max(0.05, 1 - max(0, s - warm) / (args.steps - warm))
     )
 
+    scaler = torch.amp.GradScaler(dev, enabled=args.amp)
     t0, losses, running = time.time(), [], 0.0
     for step in range(1, args.steps + 1):
         batch = x[torch.randint(len(x), (args.batch,), device=dev)]
-        loss = method.loss(net, batch)
+        with torch.autocast(dev, torch.float16, enabled=args.amp):
+            loss = method.loss(net, batch)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        scaler.scale(loss).backward()
+        scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
-        opt.step()
+        scaler.step(opt)
+        scaler.update()
         sched.step()
         with torch.no_grad():
             decay = min(args.ema, (1 + step) / (10 + step))

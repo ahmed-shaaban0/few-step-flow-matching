@@ -30,6 +30,7 @@ def generate(method, net, noise, nfe, solver, batch=500):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--samples", type=int, default=5000)
+    ap.add_argument("--amp", action="store_true", help="fp16 autocast while sampling")
     ap.add_argument("--data", type=Path, default=ROOT / "data")
     args = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -63,10 +64,11 @@ if __name__ == "__main__":
             out["curvature"].setdefault(name, []).append(method.curvature(net, noise[:500]))
         for solver in method.solvers:
             for nfe in NFE:
-                if solver == "heun" and nfe < 2:
+                if solver == "heun" and not 2 <= nfe <= 32:
                     continue
                 t0 = time.time()
-                img = generate(method, net, noise, nfe, solver)
+                with torch.autocast(dev, torch.float16, enabled=args.amp):
+                    img = generate(method, net, noise, nfe, solver).float()
                 f = feat.features(img)
                 p, r = precision_recall(real, f)
                 fd = frechet_distance(f, real)
